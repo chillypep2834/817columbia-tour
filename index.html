@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>817 Columbia St — Virtual Tour | Houston Heights</title>
+  <meta name="description" content="Pre-construction virtual tour of 817 Columbia St, Houston TX 77007 — a stunning 1920s Craftsman bungalow remodel in the Houston Heights. 3,228 sq ft heated. Designed by Salim Gumar Design Studio." />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #0a0a0a;
+      color: #f0ece4;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 100%);
+    }
+    #header .logo {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #c9a96e;
+      font-family: 'Georgia', serif;
+    }
+    #header .address {
+      font-size: 15px;
+      font-weight: normal;
+      letter-spacing: 0.05em;
+      color: #f0ece4;
+    }
+    #header .badge {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c9a96e;
+      border: 1px solid #c9a96e;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    /* ── Main scene viewer ── */
+    #scene-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #111;
+    }
+
+    #scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s ease;
+      display: block;
+    }
+
+    #scene-img.fade-out { opacity: 0; }
+    #scene-img.fade-in  { opacity: 1; }
+
+    /* ── Scene title overlay ── */
+    #scene-title {
+      position: fixed;
+      bottom: 110px;
+      left: 40px;
+      z-index: 100;
+      pointer-events: none;
+    }
+    #scene-title .room-name {
+      font-size: 28px;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.8);
+      line-height: 1.2;
+    }
+    #scene-title .room-sub {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c9a96e;
+      margin-top: 4px;
+      text-shadow: 0 1px 10px rgba(0,0,0,0.9);
+    }
+
+    /* ── Navigation thumbnails ── */
+    #nav-strip {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 100%);
+      padding: 12px 24px 18px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      align-items: flex-end;
+    }
+    #nav-strip::-webkit-scrollbar { display: none; }
+
+    .nav-thumb {
+      flex: 0 0 auto;
+      cursor: pointer;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, transform 0.2s, opacity 0.2s;
+      opacity: 0.65;
+      position: relative;
+    }
+    .nav-thumb:hover { opacity: 1; transform: translateY(-4px); }
+    .nav-thumb.active {
+      border-color: #c9a96e;
+      opacity: 1;
+      transform: translateY(-6px);
+    }
+    .nav-thumb img {
+      width: 120px;
+      height: 68px;
+      object-fit: cover;
+      display: block;
+    }
+    .nav-thumb .thumb-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.72);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f0ece4;
+      text-align: center;
+      padding: 3px 4px;
+      font-family: 'Georgia', serif;
+    }
+    .nav-thumb.active .thumb-label { color: #c9a96e; }
+
+    /* ── Hotspot arrows ── */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transform: translate(-50%, -50%);
+      transition: transform 0.2s;
+    }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.15); }
+    .hotspot .hs-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid rgba(201,169,110,0.85);
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .hotspot .hs-ring svg {
+      width: 22px;
+      height: 22px;
+      fill: #c9a96e;
+    }
+    .hotspot .hs-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f0ece4;
+      text-shadow: 0 1px 8px rgba(0,0,0,1);
+      white-space: nowrap;
+      background: rgba(0,0,0,0.5);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(201,169,110,0.5); }
+      70%  { box-shadow: 0 0 0 12px rgba(201,169,110,0); }
+      100% { box-shadow: 0 0 0 0 rgba(201,169,110,0); }
+    }
+
+    /* ── Scene counter ── */
+    #scene-counter {
+      position: fixed;
+      top: 60px;
+      right: 28px;
+      z-index: 100;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: rgba(240,236,228,0.55);
+      text-transform: uppercase;
+    }
+
+    /* ── Fullscreen button ── */
+    #btn-fullscreen {
+      position: fixed;
+      top: 60px;
+      left: 28px;
+      z-index: 100;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(201,169,110,0.4);
+      color: #c9a96e;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    #btn-fullscreen:hover { background: rgba(201,169,110,0.15); }
+
+    /* ── Info panel ── */
+    #info-panel {
+      position: fixed;
+      top: 50%;
+      right: 28px;
+      transform: translateY(-50%);
+      z-index: 100;
+      background: rgba(0,0,0,0.72);
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 4px;
+      padding: 18px 20px;
+      width: 200px;
+      display: none;
+    }
+    #info-panel.visible { display: block; }
+    #info-panel h3 {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #c9a96e;
+      margin-bottom: 12px;
+    }
+    #info-panel .stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    #info-panel .stat .label { color: rgba(240,236,228,0.6); }
+    #info-panel .stat .value { color: #f0ece4; font-weight: bold; }
+
+    /* ── Intro overlay ── */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      transition: opacity 0.8s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #intro-overlay .intro-tag {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #c9a96e;
+    }
+    #intro-overlay h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      color: #f0ece4;
+      text-align: center;
+      line-height: 1.2;
+    }
+    #intro-overlay .intro-sub {
+      font-size: 14px;
+      color: rgba(240,236,228,0.6);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+    #intro-overlay .intro-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 8px;
+    }
+    #intro-overlay .intro-stat {
+      text-align: center;
+    }
+    #intro-overlay .intro-stat .num {
+      font-size: 26px;
+      color: #c9a96e;
+      display: block;
+    }
+    #intro-overlay .intro-stat .lbl {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(240,236,228,0.5);
+      margin-top: 4px;
+      display: block;
+    }
+    #btn-enter {
+      margin-top: 12px;
+      background: transparent;
+      border: 1px solid #c9a96e;
+      color: #c9a96e;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 14px 40px;
+      cursor: pointer;
+      border-radius: 2px;
+      font-family: 'Georgia', serif;
+      transition: background 0.2s, color 0.2s;
+    }
+    #btn-enter:hover {
+      background: #c9a96e;
+      color: #0a0a0a;
+    }
+    #intro-overlay .disclaimer {
+      font-size: 10px;
+      color: rgba(240,236,228,0.3);
+      letter-spacing: 0.08em;
+      text-align: center;
+      max-width: 420px;
+      line-height: 1.6;
+    }
+
+    /* ── Keyboard hint ── */
+    #kb-hint {
+      position: fixed;
+      bottom: 110px;
+      right: 28px;
+      z-index: 100;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: rgba(240,236,228,0.35);
+      text-align: right;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Intro Overlay -->
+<div id="intro-overlay">
+  <div class="intro-tag">Pre-Construction Virtual Tour</div>
+  <h1>817 Columbia Street<br>Houston Heights, TX 77007</h1>
+  <div class="intro-sub">1920s Craftsman Bungalow — Major Two-Story Remodel<br>Designed by Salim Gumar Design Studio · HAHC Approved</div>
+  <div class="intro-stats">
+    <div class="intro-stat"><span class="num">3,228</span><span class="lbl">Sq Ft Heated</span></div>
+    <div class="intro-stat"><span class="num">5,248</span><span class="lbl">Sq Ft Total</span></div>
+    <div class="intro-stat"><span class="num">10</span><span class="lbl">Scenes</span></div>
+  </div>
+  <button id="btn-enter">Begin Tour</button>
+  <div class="disclaimer">Photorealistic renderings depict proposed design. Actual finishes and dimensions subject to change. All renderings © 2025 Salim Gumar Design Studio.</div>
+</div>
+
+<!-- Header -->
+<div id="header">
+  <div class="logo">Houston Heights</div>
+  <div class="address">817 Columbia St &nbsp;·&nbsp; Houston, TX 77007</div>
+  <div class="badge">Pre-Construction</div>
+</div>
+
+<!-- Scene counter -->
+<div id="scene-counter">01 / 10</div>
+
+<!-- Fullscreen -->
+<button id="btn-fullscreen">⛶ Fullscreen</button>
+
+<!-- Main image -->
+<div id="scene-container">
+  <img id="scene-img" src="images/FINAL_01_front_elevation.png" alt="Front Elevation" />
+  <!-- Hotspots injected by JS -->
+</div>
+
+<!-- Scene title -->
+<div id="scene-title">
+  <div class="room-name" id="room-name">Front Elevation</div>
+  <div class="room-sub" id="room-sub">Exterior · East Facade · Columbia Street</div>
+</div>
+
+<!-- Keyboard hint -->
+<div id="kb-hint">← → Arrow keys to navigate<br>F · Fullscreen</div>
+
+<!-- Nav strip -->
+<div id="nav-strip"></div>
+
+<script>
+// ── Scene definitions ──────────────────────────────────────────────────────
+const SCENES = [
+  {
+    id: 0,
+    img: 'images/FINAL_01_front_elevation.png',
+    name: 'Front Elevation',
+    sub: 'Exterior · East Facade · Columbia Street',
+    hotspots: [
+      { x: 52, y: 62, label: 'Enter', target: 4 },   // toward living room
+      { x: 30, y: 55, label: 'Rear View', target: 1 }
+    ]
+  },
+  {
+    id: 1,
+    img: 'images/FINAL_02_rear_elevation.png',
+    name: 'Rear Elevation',
+    sub: 'Exterior · West Facade · Backyard & Alley',
+    hotspots: [
+      { x: 50, y: 60, label: 'Enter', target: 4 },
+      { x: 75, y: 50, label: 'Aerial View', target: 3 },
+      { x: 25, y: 50, label: 'Front', target: 0 }
+    ]
+  },
+  {
+    id: 2,
+    img: 'images/FINAL_03_dormer_aerial.png',
+    name: 'Dormer Detail',
+    sub: 'Exterior · Victorian Gable · Skylights',
+    hotspots: [
+      { x: 50, y: 70, label: 'Aerial', target: 3 },
+      { x: 25, y: 55, label: 'Front', target: 0 }
+    ]
+  },
+  {
+    id: 3,
+    img: 'images/FINAL_04_aerial.png',
+    name: 'Aerial Overview',
+    sub: 'Exterior · Bird\'s Eye · Full Property',
+    hotspots: [
+      { x: 45, y: 55, label: 'Front Door', target: 0 },
+      { x: 65, y: 45, label: 'Rear', target: 1 },
+      { x: 30, y: 40, label: 'Dormer', target: 2 }
+    ]
+  },
+  {
+    id: 4,
+    img: 'images/FINAL_05_living_room.png',
+    name: 'Living Room',
+    sub: 'Interior · Level 1 · Great Room',
+    hotspots: [
+      { x: 75, y: 65, label: 'Kitchen', target: 5 },
+      { x: 20, y: 65, label: 'Stair Hall', target: 8 },
+      { x: 50, y: 80, label: 'Front', target: 0 }
+    ]
+  },
+  {
+    id: 5,
+    img: 'images/FINAL_06_kitchen.png',
+    name: 'Kitchen & Dining',
+    sub: 'Interior · Level 1 · Chef\'s Kitchen',
+    hotspots: [
+      { x: 20, y: 65, label: 'Living Room', target: 4 },
+      { x: 75, y: 65, label: 'Stair Hall', target: 8 },
+      { x: 50, y: 80, label: 'Rear Porch', target: 1 }
+    ]
+  },
+  {
+    id: 6,
+    img: 'images/FINAL_07_master_suite.png',
+    name: 'Primary Suite',
+    sub: 'Interior · Level 1 Addition · Master Bedroom',
+    hotspots: [
+      { x: 25, y: 65, label: 'Master Bath', target: 7 },
+      { x: 75, y: 65, label: 'Master Bath', target: 7 },
+      { x: 50, y: 80, label: 'Stair Hall', target: 8 }
+    ]
+  },
+  {
+    id: 7,
+    img: 'images/FINAL_08_master_bath.png',
+    name: 'Primary Bath',
+    sub: 'Interior · Level 1 Addition · Spa Bath',
+    hotspots: [
+      { x: 50, y: 75, label: 'Primary Suite', target: 6 },
+      { x: 80, y: 60, label: 'Stair Hall', target: 8 }
+    ]
+  },
+  {
+    id: 8,
+    img: 'images/FINAL_09_stair_hall.png',
+    name: 'Stair Hall',
+    sub: 'Interior · Level 1–2 · Craftsman Staircase',
+    hotspots: [
+      { x: 50, y: 35, label: 'Attic Office', target: 9 },
+      { x: 20, y: 70, label: 'Living Room', target: 4 },
+      { x: 75, y: 70, label: 'Kitchen', target: 5 }
+    ]
+  },
+  {
+    id: 9,
+    img: 'images/FINAL_10_attic_office.png',
+    name: 'Attic Office',
+    sub: 'Interior · Level 2 · Executive Study',
+    hotspots: [
+      { x: 50, y: 80, label: 'Stair Hall', target: 8 },
+      { x: 80, y: 60, label: 'Aerial View', target: 3 }
+    ]
+  }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let currentScene = 0;
+let transitioning = false;
+
+// ── DOM refs ──────────────────────────────────────────────────────────────
+const sceneImg      = document.getElementById('scene-img');
+const sceneContainer= document.getElementById('scene-container');
+const roomName      = document.getElementById('room-name');
+const roomSub       = document.getElementById('room-sub');
+const navStrip      = document.getElementById('nav-strip');
+const sceneCounter  = document.getElementById('scene-counter');
+const introOverlay  = document.getElementById('intro-overlay');
+const btnEnter      = document.getElementById('btn-enter');
+const btnFullscreen = document.getElementById('btn-fullscreen');
+
+// ── Build nav strip ───────────────────────────────────────────────────────
+function buildNav() {
+  navStrip.innerHTML = '';
+  SCENES.forEach((s, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'nav-thumb' + (i === currentScene ? ' active' : '');
+    thumb.innerHTML = `
+      <img src="${s.img}" alt="${s.name}" loading="lazy" />
+      <div class="thumb-label">${s.name}</div>
+    `;
+    thumb.addEventListener('click', () => goToScene(i));
+    navStrip.appendChild(thumb);
+  });
+}
+
+// ── Build hotspots ────────────────────────────────────────────────────────
+function buildHotspots() {
+  // Remove old hotspots
+  document.querySelectorAll('.hotspot').forEach(el => el.remove());
+
+  const scene = SCENES[currentScene];
+  scene.hotspots.forEach(hs => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.style.left = hs.x + '%';
+    el.style.top  = hs.y + '%';
+    el.innerHTML = `
+      <div class="hs-ring">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L8 8h3v8H9l3 6 3-6h-2V8h3z"/>
+        </svg>
+      </div>
+      <div class="hs-label">${hs.label}</div>
+    `;
+    el.addEventListener('click', () => goToScene(hs.target));
+    sceneContainer.appendChild(el);
+  });
+}
+
+// ── Navigate to scene ─────────────────────────────────────────────────────
+function goToScene(index) {
+  if (transitioning || index === currentScene) return;
+  transitioning = true;
+
+  sceneImg.classList.add('fade-out');
+
+  setTimeout(() => {
+    currentScene = index;
+    const s = SCENES[index];
+
+    sceneImg.src = s.img;
+    sceneImg.onload = () => {
+      sceneImg.classList.remove('fade-out');
+      sceneImg.classList.add('fade-in');
+      roomName.textContent = s.name;
+      roomSub.textContent  = s.sub;
+      sceneCounter.textContent = String(index + 1).padStart(2, '0') + ' / ' + SCENES.length;
+
+      // Update nav thumbs
+      document.querySelectorAll('.nav-thumb').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+
+      buildHotspots();
+      transitioning = false;
+
+      setTimeout(() => sceneImg.classList.remove('fade-in'), 700);
+    };
+  }, 400);
+}
+
+// ── Keyboard navigation ───────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goToScene((currentScene + 1) % SCENES.length);
+  if (e.key === 'ArrowLeft')  goToScene((currentScene - 1 + SCENES.length) % SCENES.length);
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+});
+
+// ── Fullscreen ────────────────────────────────────────────────────────────
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+btnFullscreen.addEventListener('click', toggleFullscreen);
+
+// ── Intro ─────────────────────────────────────────────────────────────────
+btnEnter.addEventListener('click', () => {
+  introOverlay.classList.add('hidden');
+  setTimeout(() => introOverlay.style.display = 'none', 900);
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────
+buildNav();
+buildHotspots();
+</script>
+</body>
+</html>
